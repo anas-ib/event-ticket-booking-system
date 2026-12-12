@@ -32,8 +32,8 @@ public class EventService {
         if (events.existsByCodeIgnoreCase(code)) {
             throw ApiException.conflict("Event code already exists: " + code);
         }
-        Event event = new Event(code, request.name().trim(), request.venue().trim(),
-                request.category().trim(), request.startsAt(), request.ticketPrice(),
+        Event event = new Event(code, trim(request.name()), trim(request.venue()),
+                trim(request.category()), request.startsAt(), request.ticketPrice(),
                 request.seatsAvailable());
         return EventResponse.from(events.save(event));
     }
@@ -50,8 +50,8 @@ public class EventService {
         if (events.existsByCodeIgnoreCaseAndIdNot(code, id)) {
             throw ApiException.conflict("Event code already exists: " + code);
         }
-        event.update(code, request.name().trim(), request.venue().trim(),
-                request.category().trim(), request.startsAt(), request.ticketPrice(),
+        event.update(code, trim(request.name()), trim(request.venue()),
+                trim(request.category()), request.startsAt(), request.ticketPrice(),
                 request.seatsAvailable());
         return EventResponse.from(events.save(event));
     }
@@ -68,6 +68,10 @@ public class EventService {
         return events.findByStartsAtAfterOrderByStartsAtAsc(Instant.now(clock)).stream()
                 .map(EventResponse::from)
                 .toList();
+    }
+
+    private static String trim(String value) {
+        return value.trim();
     }
 
     Event findOrThrow(Long id) {
