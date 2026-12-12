@@ -103,6 +103,21 @@ public class EventService {
                 .toList();
     }
 
+    /**
+     * Adds seats to an event with one atomic increment.
+     *
+     * @throws ApiException 404 when the event does not exist
+     */
+    @Transactional
+    public EventResponse addSeats(Long id, int seats) {
+        Event event = findOrThrow(id);
+        events.incrementSeats(id, seats);
+        EventResponse current = EventResponse.from(event);
+        return new EventResponse(current.id(), current.code(), current.name(), current.venue(),
+                current.category(), current.startsAt(), current.ticketPrice(),
+                current.seatsAvailable() + seats);
+    }
+
     Event findOrThrow(Long id) {
         return events.findById(id)
                 .orElseThrow(() -> ApiException.notFound("Event not found: " + id));

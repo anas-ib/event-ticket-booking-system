@@ -1,5 +1,6 @@
 package com.ibrahimanas.ticketing.event;
 
+import com.ibrahimanas.ticketing.event.dto.AddSeatsRequest;
 import com.ibrahimanas.ticketing.event.dto.EventRequest;
 import com.ibrahimanas.ticketing.common.ApiException;
 import com.ibrahimanas.ticketing.common.FlexibleInstantDeserializer;
@@ -88,6 +89,15 @@ public class EventController {
     @Operation(summary = "Update an event (admin only)")
     public EventResponse update(@PathVariable Long id, @Valid @RequestBody EventRequest request) {
         return eventService.update(id, request);
+    }
+
+    /** Adds seats to an event (admin only). */
+    @PostMapping("/{id}/add-seats")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Add seats to an event (admin only)")
+    public EventResponse addSeats(@PathVariable Long id,
+                                  @Valid @RequestBody AddSeatsRequest request) {
+        return eventService.addSeats(id, request.seats());
     }
 
     /** Deletes an event (admin only, 204). */
