@@ -112,10 +112,7 @@ public class EventService {
     public EventResponse addSeats(Long id, int seats) {
         Event event = findOrThrow(id);
         events.incrementSeats(id, seats);
-        EventResponse current = EventResponse.from(event);
-        return new EventResponse(current.id(), current.code(), current.name(), current.venue(),
-                current.category(), current.startsAt(), current.ticketPrice(),
-                current.seatsAvailable() + seats);
+        return EventResponse.from(event).withSeatsAvailable(event.getSeatsAvailable() + seats);
     }
 
     Event findOrThrow(Long id) {
