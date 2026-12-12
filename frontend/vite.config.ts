@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // Vite + Vitest share this config. In dev, /api is proxied to the Spring Boot
-// backend on :8080 (the /api prefix is stripped before forwarding).
+// backend on :8080, which serves the same /api paths.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
@@ -11,7 +11,6 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8080',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
   },
@@ -19,5 +18,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    exclude: ['**/node_modules/**', 'e2e/**'],
   },
 });
