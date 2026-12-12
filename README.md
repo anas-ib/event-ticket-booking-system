@@ -125,12 +125,13 @@ No in-memory database is used anywhere. CI (`.github/workflows/ci.yml`) runs bac
 
 ### Test report (12 Dec 2026)
 
-- Backend: **86 tests passed** (service unit tests, MockMvc slice tests) plus
-  6 PostgreSQL integration tests (full API flow + concurrency/no-oversell) that run
-  under Testcontainers in CI / with `TEST_DB_URL` locally.
+- Backend: **92 tests passed** in `mvn verify` (service unit tests, MockMvc slice
+  tests, and 6 PostgreSQL integration tests: full API flow + concurrency/no-oversell).
+  Integration tests run under Testcontainers in CI, or locally with `TEST_DB_URL`
+  pointing at a real PostgreSQL (TCP or Unix socket).
 - JaCoCo service-layer line coverage (gate: 90%, enforced in `mvn verify`):
   AuthService 100%, JwtService 100%, EventService 98%, BookingService 100%.
-  Overall backend line coverage 87%.
+  Overall backend line coverage 96%.
 - Frontend: **25 tests passed** (5 files), production build succeeds.
 
 ## My AI Usage

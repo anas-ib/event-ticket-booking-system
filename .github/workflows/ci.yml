@@ -12,9 +12,18 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Docker version (Testcontainers compatibility)
+        run: docker version
       - name: Backend tests (Testcontainers uses Docker on the runner)
         working-directory: backend
         run: mvn -B verify
+      - name: Upload backend test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-surefire-reports
+          path: backend/target/surefire-reports/
+          if-no-files-found: ignore
   frontend:
     runs-on: ubuntu-latest
     steps:
