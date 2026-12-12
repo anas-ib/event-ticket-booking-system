@@ -1,17 +1,13 @@
 package com.ibrahimanas.ticketing.auth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ibrahimanas.ticketing.common.ErrorResponse;
-import jakarta.servlet.http.HttpServletResponse;
+import com.ibrahimanas.ticketing.common.ErrorResponses;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -45,7 +41,6 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
         http
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -55,11 +50,11 @@ public class SecurityConfig {
                             "/v3/api-docs/**").permitAll()
                     .anyRequest().authenticated())
             .exceptionHandling(ex -> ex
-                    .authenticationEntryPoint((request, response, e) -> writeError(
-                            mapper, response, HttpStatus.UNAUTHORIZED,
+                    .authenticationEntryPoint((request, response, e) -> ErrorResponses.write(
+                            response, clock, HttpStatus.UNAUTHORIZED,
                             "Authentication is required", request.getRequestURI()))
-                    .accessDeniedHandler((request, response, e) -> writeError(
-                            mapper, response, HttpStatus.FORBIDDEN,
+                    .accessDeniedHandler((request, response, e) -> ErrorResponses.write(
+                            response, clock, HttpStatus.FORBIDDEN,
                             "You do not have permission to perform this action",
                             request.getRequestURI())))
             .addFilterBefore(new JwtAuthenticationFilter(jwt, clock),
@@ -67,13 +62,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    private void writeError(ObjectMapper mapper, HttpServletResponse response, HttpStatus status,
-                            String message, String path) throws java.io.IOException {
-        response.setStatus(status.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        mapper.writeValue(response.getWriter(), new ErrorResponse(Instant.now(clock),
-                status.value(), status.getReasonPhrase(), message, path, null));
-    }
 
     /** CORS for the React dev server (and the compose frontend origin). */
     @Bean

@@ -1,18 +1,15 @@
 package com.ibrahimanas.ticketing.auth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ibrahimanas.ticketing.common.ApiException;
-import com.ibrahimanas.ticketing.common.ErrorResponse;
+import com.ibrahimanas.ticketing.common.ErrorResponses;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,7 +24,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwt;
     private final Clock clock;
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
     public JwtAuthenticationFilter(JwtService jwt, Clock clock) {
         this.jwt = jwt;
@@ -55,11 +51,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
         } catch (ApiException e) {
             SecurityContextHolder.clearContext();
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            ErrorResponse body = new ErrorResponse(Instant.now(clock), 401, "Unauthorized",
-                    e.getMessage(), request.getRequestURI(), null);
-            objectMapper.writeValue(response.getWriter(), body);
+            ErrorResponses.write(response, clock, HttpStatus.UNAUTHORIZED,
+                    e.getMessage(), request.getRequestURI());
         }
     }
 }
