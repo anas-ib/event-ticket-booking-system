@@ -1,8 +1,163 @@
 # Event Ticket Booking System
 
-Incubyte Software Craftsperson assessment: a full-stack event ticket booking system built
-test-first (Red-Green-Refactor commits), with a Java 21 / Spring Boot API, PostgreSQL, and a
-React + TypeScript + Tailwind frontend.
+Incubyte Software Craftsperson assessment (TDD Kata): a full-stack event ticket booking
+system built test-first, with a clear Red-Green-Refactor commit history.
 
-> Full setup, API reference, screenshots, test report and the "My AI Usage" section are
-> completed at the end of the build; see `docs/DECISIONS.md` for design decisions.
+- **Backend:** Java 21, Spring Boot 3.4, Spring Web, Spring Data JPA, Spring Security
+  (stateless JWT + BCrypt), Bean Validation, Flyway, springdoc-openapi, PostgreSQL.
+- **Frontend:** React + Vite + TypeScript + Tailwind CSS.
+- **Tests:** JUnit 5, Mockito, AssertJ, MockMvc, Testcontainers (PostgreSQL), JaCoCo;
+  Vitest + React Testing Library + MSW; Playwright end-to-end journeys.
+
+> **Stack note (candid):** the assessment PDF lists Node.js/TypeScript, Python, or Ruby
+> for the backend. I chose Java/Spring Boot because it is my strength and the stack I can
+> explain and extend in a pair-programming round. The deviation was a deliberate, recorded
+> decision (see `docs/DECISIONS.md`); every other requirement — endpoints, business rules,
+> React + Tailwind frontend, TDD history, AI transparency — follows the PDF.
+
+## What it does
+
+- Register and log in with JWT authentication. Registration always creates a `USER`;
+  the first `ADMIN` is seeded from environment variables.
+- Admins create, update, delete events and add seats. Event codes are unique
+  case-insensitively (service check + database unique index), duplicates return 409.
+- Everyone logged in can list upcoming events and search by name, venue, category,
+  date range and price range (filters combine, bounds inclusive).
+- Booking validates the ticket count strictly (whole number >= 1; `0`, `-1`, `1.5`,
+  `"2"` and `null` are all rejected with 400 and seats do not move), rejects events that
+  have already started, stores `totalPrice = price at booking x tickets`, and decrements
+  seats with a single guarded UPDATE inside the same transaction as the booking insert,
+  so parallel requests cannot oversell (proven by a concurrency test).
+- Users see only their own bookings and can cancel only their own, only before the event
+  starts, and never twice; cancelling returns the seats in the same transaction.
+- Consistent JSON errors: `{timestamp, status, error, message, path}` plus
+  `fieldErrors` for validation. 400 validation, 401 unauthenticated/bad credentials/
+  expired or tampered token, 403 forbidden, 404 not found, 409 conflicts.
+
+## Architecture
+
+Package-by-feature, services depend on repository interfaces, DTO records at the API
+boundary (entities are never returned), `BigDecimal` money, UTC `Instant` timestamps,
+and an injected `java.time.Clock` so time rules are deterministic in tests.
+
+```
+backend/src/main/java/com/ibrahimanas/ticketing
+  auth/     register/login, JwtService, security config, admin seeding
+  event/    Event, CRUD, list/search (JPA Specifications), add-seats
+  booking/  Booking, book / my-bookings / cancel
+  common/   Clock config, exceptions, global error handler, strict-integer parsing
+frontend/src
+  pages/    Login, Register, Dashboard (search + book), My Bookings, Admin
+  api.ts    typed API client;  auth.tsx  auth context + route guards
+```
+
+## Run it
+
+### Docker Compose (Postgres + API + frontend)
+
+```bash
+docker compose up --build
+```
+
+- Frontend: http://localhost:3000
+- API: http://localhost:8080 (Swagger UI at http://localhost:8080/swagger-ui.html)
+- Seeded local admin: `admin@example.com` / `Admin@12345`
+  (local demo credentials from `docker-compose.yml`; override `ADMIN_EMAIL`,
+  `ADMIN_PASSWORD` and `JWT_SECRET` for any real deployment).
+
+### Local development
+
+```bash
+# PostgreSQL (or: docker compose up postgres)
+createdb ticketing   # user/password ticketing/ticketing by default, see .env.example
+
+cd backend && mvn spring-boot:run        # API on :8080
+cd frontend && npm ci && npm run dev     # UI on :5173, proxies /api to :8080
+```
+
+Configuration is via environment variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
+`JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CORS_ALLOWED_ORIGINS` (see `.env.example`).
+No real secrets are committed; defaults are local-development only.
+
+## API
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` | public | Register (always USER), returns JWT |
+| POST | `/api/auth/login` | public | Log in, returns JWT |
+| POST | `/api/events` | ADMIN | Add an event |
+| GET | `/api/events` | logged in | List upcoming events |
+| GET | `/api/events/search?name&venue&category&from&to&minPrice&maxPrice` | logged in | Search upcoming events |
+| PUT | `/api/events/{id}` | ADMIN | Update an event |
+| DELETE | `/api/events/{id}` | ADMIN | Delete (409 if it has bookings) |
+| POST | `/api/events/{id}/book` | logged in | Book tickets `{ "tickets": 2 }` |
+| POST | `/api/events/{id}/add-seats` | ADMIN | Add seats `{ "seats": 50 }` |
+| GET | `/api/bookings/me` | logged in | My bookings |
+| POST | `/api/bookings/{id}/cancel` | owner | Cancel a booking |
+
+OpenAPI document: `/v3/api-docs`, Swagger UI: `/swagger-ui.html`.
+Design decisions for every ambiguous rule are in `docs/DECISIONS.md`.
+
+## Screenshots
+
+Captured with Playwright from the built frontend using sample API data
+(`frontend/scripts/screenshots.mjs`).
+
+![Login](docs/screenshots/login.png)
+![Events dashboard](docs/screenshots/dashboard.png)
+![My bookings](docs/screenshots/my-bookings.png)
+![Admin panel](docs/screenshots/admin.png)
+
+## Tests
+
+```bash
+cd backend && mvn verify        # unit + MockMvc + Testcontainers integration + JaCoCo gate
+cd frontend && npm test         # Vitest + React Testing Library + MSW
+cd frontend && npm run build
+cd frontend && npm run test:e2e # Playwright, needs the stack running
+```
+
+Integration tests use a real PostgreSQL: Testcontainers when Docker is available (CI),
+or a local database when `TEST_DB_URL` is set, e.g.
+`TEST_DB_URL=jdbc:postgresql://localhost:5432/ticketing_test mvn verify`.
+No in-memory database is used anywhere. CI (`.github/workflows/ci.yml`) runs backend
+`mvn verify` and frontend test + build on every push.
+
+### Test report (12 Dec 2026)
+
+- Backend: **86 tests passed** (service unit tests, MockMvc slice tests) plus
+  6 PostgreSQL integration tests (full API flow + concurrency/no-oversell) that run
+  under Testcontainers in CI / with `TEST_DB_URL` locally.
+- JaCoCo service-layer line coverage (gate: 90%, enforced in `mvn verify`):
+  AuthService 100%, JwtService 100%, EventService 98%, BookingService 100%.
+  Overall backend line coverage 87%.
+- Frontend: **25 tests passed** (5 files), production build succeeds.
+
+## My AI Usage
+
+**Tool used:** Muse (Muse Spark), throughout, as the assessment encourages.
+
+**How I used it:** I wrote the master prompt that fixed the stack, architecture, TDD
+order, business rules and time plan, and I made the decisions when the AI flagged
+conflicts — most importantly choosing Java/Spring Boot over the PDF's backend list, and
+fixing the co-author trailer when the PDF's example email credited an unrelated GitHub
+user. Muse then generated most of the code, tests and documentation under that brief,
+slice by slice in Red-Green-Refactor commits, and I reviewed the results, the test
+output and the decisions log as it went. Every AI-assisted commit carries the trailer
+`Co-authored-by: Muse <noreply@muse.ai>` (added by the `.githooks/commit-msg` hook),
+and the raw conversation is in `prompts/`.
+
+**Reflection:** <!-- Ibrahim: edit this in your own words before submitting. -->
+AI made the boilerplate (DTOs, security config, repetitive UI) fast, which left the
+time for the parts that matter: strict ticket-count validation, the atomic seat
+decrement, and tests for the business rules. The risk is code I cannot explain, so the
+deal I made with myself is that nothing stays in the repo unless I can walk through it
+and extend it live. The clearest lesson was that the AI follows the brief literally —
+it would have submitted the wrong stack and credited a stranger as co-author if I had
+not read the PDF and the GitHub page myself.
+
+## Submission
+
+- GitHub: https://github.com/anas-ib/event-ticket-booking-system
+- Or as a bundle: `git bundle create Ibrahim-Anas.bundle --all`, check with
+  `git bundle verify Ibrahim-Anas.bundle`, and upload the bundle file.
