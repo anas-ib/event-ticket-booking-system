@@ -1,6 +1,7 @@
 package com.ibrahimanas.ticketing.event;
 
 import com.ibrahimanas.ticketing.event.dto.EventRequest;
+import com.ibrahimanas.ticketing.common.ApiException;
 import com.ibrahimanas.ticketing.common.FlexibleInstantDeserializer;
 import com.ibrahimanas.ticketing.event.dto.EventResponse;
 import com.ibrahimanas.ticketing.event.dto.EventSearchCriteria;
@@ -8,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -68,14 +70,14 @@ public class EventController {
         return eventService.search(criteria);
     }
 
-    private java.time.Instant parseInstant(String value) {
+    private Instant parseInstant(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
         try {
             return FlexibleInstantDeserializer.parse(value.trim());
         } catch (RuntimeException e) {
-            throw com.ibrahimanas.ticketing.common.ApiException.badRequest(
+            throw ApiException.badRequest(
                     "Invalid date/time value: " + value);
         }
     }
