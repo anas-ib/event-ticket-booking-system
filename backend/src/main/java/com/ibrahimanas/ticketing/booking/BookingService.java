@@ -72,11 +72,7 @@ public class BookingService {
      */
     @Transactional
     public BookingResponse cancel(Long userId, Long bookingId) {
-        Booking booking = bookings.findById(bookingId)
-                .orElseThrow(() -> ApiException.notFound("Booking not found: " + bookingId));
-        if (!booking.getUser().getId().equals(userId)) {
-            throw ApiException.forbidden("Only the booking owner can cancel it");
-        }
+        Booking booking = requireOwnedBooking(userId, bookingId);
         if (booking.getStatus() == BookingStatus.CANCELLED) {
             throw ApiException.conflict("Booking is already cancelled");
         }
@@ -91,5 +87,14 @@ public class BookingService {
         events.incrementSeats(booking.getEvent().getId(), booking.getTickets());
         booking.setStatus(BookingStatus.CANCELLED);
         return BookingResponse.from(booking);
+    }
+
+    private Booking requireOwnedBooking(Long userId, Long bookingId) {
+        Booking booking = bookings.findById(bookingId)
+                .orElseThrow(() -> ApiException.notFound("Booking not found: " + bookingId));
+        if (!booking.getUser().getId().equals(userId)) {
+            throw ApiException.forbidden("Only the booking owner can cancel it");
+        }
+        return booking;
     }
 }
