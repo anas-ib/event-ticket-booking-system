@@ -62,6 +62,12 @@ public class Booking {
         this.status = status;
     }
 
+    /** Creates a CONFIRMED booking, capturing total price at booking time. */
+    public static Booking confirmed(UserAccount user, Event event, int tickets, Instant bookedAt) {
+        BigDecimal total = event.getTicketPrice().multiply(BigDecimal.valueOf(tickets));
+        return new Booking(user, event, tickets, total, bookedAt, BookingStatus.CONFIRMED);
+    }
+
     public Long getId() { return id; }
     void setId(Long id) { this.id = id; }
     public UserAccount getUser() { return user; }

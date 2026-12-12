@@ -6,7 +6,6 @@ import com.ibrahimanas.ticketing.booking.dto.BookingResponse;
 import com.ibrahimanas.ticketing.common.ApiException;
 import com.ibrahimanas.ticketing.event.Event;
 import com.ibrahimanas.ticketing.event.EventRepository;
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.stereotype.Service;
@@ -51,9 +50,7 @@ public class BookingService {
         if (events.decrementSeats(eventId, tickets) == 0) {
             throw ApiException.conflict("Not enough seats available");
         }
-        BigDecimal totalPrice = event.getTicketPrice().multiply(BigDecimal.valueOf(tickets));
-        Booking booking = new Booking(user, event, tickets, totalPrice,
-                Instant.now(clock), BookingStatus.CONFIRMED);
+        Booking booking = Booking.confirmed(user, event, tickets, Instant.now(clock));
         return BookingResponse.from(bookings.save(booking));
     }
 }
