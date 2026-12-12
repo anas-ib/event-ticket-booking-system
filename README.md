@@ -150,14 +150,21 @@ one docs commit (`84bea40`, appending the conversation to `prompts/`) missed the
 when the hook did not run, and I chose to leave that commit as is rather than rewrite
 history again. The raw conversation is in `prompts/`.
 
-**Reflection:** <!-- Ibrahim: edit this in your own words before submitting. -->
-AI made the boilerplate (DTOs, security config, repetitive UI) fast, which left the
-time for the parts that matter: strict ticket-count validation, the atomic seat
-decrement, and tests for the business rules. The risk is code I cannot explain, so the
-deal I made with myself is that nothing stays in the repo unless I can walk through it
-and extend it live. The clearest lesson was that the AI follows the brief literally —
-it would have submitted the wrong stack and credited a stranger as co-author if I had
-not read the PDF and the GitHub page myself.
+**Reflection:** Honestly, the biggest help from AI was speed. DTOs, security config and
+the repetitive parts of the UI would have taken me a lot of time, and because that part
+was fast, I could spend my attention on the actual rules, like rejecting ticket counts
+like 1.5 or "2", and making sure two people cannot book the same last seat. But I also
+saw the other side of it. When I gave the brief, Muse first pointed out that the PDF
+does not even list Java as a backend option. I still chose Java because that is where I
+am strongest, and I know that is a risk I am taking. Later, when I opened the GitHub
+page, I noticed a stranger was showing as co-author on my commits because of the trailer
+format in the PDF. That one I caught myself, and we fixed it. So my learning is simple:
+AI will do exactly what you tell it, even when the instruction itself has a mistake in
+it. Checking the output is still my job. The other risk is code that I cannot explain.
+I do not want to submit something and then go blank when someone asks me how the booking
+flow works, so before the interview I am going through the main flows myself, especially
+the atomic seat decrement and the cancel flow. Next time, I would also run the database
+integration tests earlier instead of finding CI issues at the end.
 
 ## Submission
 
