@@ -8,6 +8,7 @@ import com.ibrahimanas.ticketing.event.Event;
 import com.ibrahimanas.ticketing.event.EventRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,5 +53,43 @@ public class BookingService {
         }
         Booking booking = Booking.confirmed(user, event, tickets, Instant.now(clock));
         return BookingResponse.from(bookings.save(booking));
+    }
+
+    /** Lists only the given user's bookings, newest first. */
+    @Transactional(readOnly = true)
+    public List<BookingResponse> myBookings(Long userId) {
+        return bookings.findByUserIdOrderByBookedAtDesc(userId).stream()
+                .map(BookingResponse::from)
+                .toList();
+    }
+
+    /**
+     * Cancels a booking and returns its seats in the same transaction. The guarded status
+     * transition guarantees seats are restored exactly once.
+     *
+     * @throws ApiException 404 unknown booking, 403 not the owner, 409 already cancelled
+     *                      or the event has already started
+     */
+    @Transactional
+    public BookingResponse cancel(Long userId, Long bookingId) {
+        Booking booking = bookings.findById(bookingId)
+                .orElseThrow(() -> ApiException.notFound("Booking not found: " + bookingId));
+        if (!booking.getUser().getId().equals(userId)) {
+            throw ApiException.forbidden("Only the booking owner can cancel it");
+        }
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw ApiException.conflict("Booking is already cancelled");
+        }
+        if (!booking.getEvent().getStartsAt().isAfter(Instant.now(clock))) {
+            throw ApiException.conflict("Event has already started");
+        }
+        int updated = bookings.markCancelled(bookingId,
+                BookingStatus.CONFIRMED, BookingStatus.CANCELLED);
+        if (updated == 0) {
+            throw ApiException.conflict("Booking is already cancelled");
+        }
+        events.incrementSeats(booking.getEvent().getId(), booking.getTickets());
+        booking.setStatus(BookingStatus.CANCELLED);
+        return BookingResponse.from(booking);
     }
 }

@@ -1,5 +1,6 @@
 package com.ibrahimanas.ticketing.event;
 
+import com.ibrahimanas.ticketing.booking.BookingRepository;
 import com.ibrahimanas.ticketing.common.ApiException;
 import com.ibrahimanas.ticketing.event.dto.EventRequest;
 import com.ibrahimanas.ticketing.event.dto.EventResponse;
@@ -15,10 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EventService {
     private final EventRepository events;
+    private final BookingRepository bookings;
     private final Clock clock;
 
-    public EventService(EventRepository events, Clock clock) {
+    public EventService(EventRepository events, BookingRepository bookings, Clock clock) {
         this.events = events;
+        this.bookings = bookings;
         this.clock = clock;
     }
 
@@ -58,10 +61,19 @@ public class EventService {
         return EventResponse.from(events.save(event));
     }
 
-    /** Deletes an event. @throws ApiException 404 when missing */
+    /**
+     * Deletes an event with no bookings. Events that have bookings are kept so booking
+     * history is never silently erased.
+     *
+     * @throws ApiException 404 when missing, 409 when bookings exist
+     */
     @Transactional
     public void delete(Long id) {
-        events.delete(findOrThrow(id));
+        Event event = findOrThrow(id);
+        if (bookings.existsByEventId(id)) {
+            throw ApiException.conflict("Event has bookings and cannot be deleted");
+        }
+        events.delete(event);
     }
 
     /** Lists events that have not started yet, soonest first. */
