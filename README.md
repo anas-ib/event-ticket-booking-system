@@ -144,9 +144,11 @@ conflicts — most importantly choosing Java/Spring Boot over the PDF's backend 
 fixing the co-author trailer when the PDF's example email credited an unrelated GitHub
 user. Muse then generated most of the code, tests and documentation under that brief,
 slice by slice in Red-Green-Refactor commits, and I reviewed the results, the test
-output and the decisions log as it went. Every AI-assisted commit carries the trailer
-`Co-authored-by: Muse <noreply@muse.ai>` (added by the `.githooks/commit-msg` hook),
-and the raw conversation is in `prompts/`.
+output and the decisions log as it went. AI-assisted commits carry the trailer
+`Co-authored-by: Muse <noreply@muse.ai>` (added by the `.githooks/commit-msg` hook);
+one docs commit (`84bea40`, appending the conversation to `prompts/`) missed the trailer
+when the hook did not run, and I chose to leave that commit as is rather than rewrite
+history again. The raw conversation is in `prompts/`.
 
 **Reflection:** <!-- Ibrahim: edit this in your own words before submitting. -->
 AI made the boilerplate (DTOs, security config, repetitive UI) fast, which left the
