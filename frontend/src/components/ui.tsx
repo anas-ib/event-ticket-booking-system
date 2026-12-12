@@ -11,8 +11,13 @@ export function formatDateTime(iso: string): string {
   });
 }
 
+const priceFormatter = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+});
+
 export function formatPrice(value: number): string {
-  return `₹${value.toLocaleString('en-IN')}`;
+  return priceFormatter.format(value);
 }
 
 export const inputClass =
