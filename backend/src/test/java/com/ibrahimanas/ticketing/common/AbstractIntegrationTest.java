@@ -27,8 +27,13 @@ public abstract class AbstractIntegrationTest {
             registry.add("spring.datasource.password",
                     () -> System.getenv().getOrDefault("TEST_DB_PASSWORD", "ticketing"));
         } else if (DockerClientFactory.instance().isDockerAvailable()) {
-            container = new PostgreSQLContainer<>("postgres:16-alpine");
-            container.start();
+            // One shared container for every integration test class: starting a second
+            // container for the second Spring context only adds pull/start time and
+            // another failure surface in CI. Tests clean all tables in @BeforeEach.
+            if (container == null) {
+                container = new PostgreSQLContainer<>("postgres:16-alpine");
+                container.start();
+            }
             registry.add("spring.datasource.url", container::getJdbcUrl);
             registry.add("spring.datasource.username", container::getUsername);
             registry.add("spring.datasource.password", container::getPassword);
