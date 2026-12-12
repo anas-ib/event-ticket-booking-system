@@ -46,6 +46,8 @@ frontend, TDD commit history, AI transparency) is followed as written.
 The PDF's example trailer email, `AI@users.noreply.github.com`, maps on GitHub to an
 unrelated user (@ai), who was incorrectly credited as co-author on the first commits.
 The trailer was changed to `Co-authored-by: Muse <noreply@muse.ai>` and the existing
-commit messages were rewritten to match. AI transparency is unchanged: every commit
-still carries the Muse co-author trailer, and `prompts/` still quotes the original
-instructions verbatim.
+commit messages were rewritten to match. AI transparency is unchanged: AI-assisted
+commits carry the Muse co-author trailer, with one exception, docs commit `84bea40`
+(appending the conversation to `prompts/`), where the hook did not run and Ibrahim
+chose to leave the commit as is rather than rewrite history again. `prompts/` still
+quotes the original instructions verbatim.

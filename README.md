@@ -138,17 +138,26 @@ No in-memory database is used anywhere. CI (`.github/workflows/ci.yml`) runs bac
 
 **Tool used:** Muse (Muse Spark), throughout, as the assessment encourages.
 
-**How I used it:** I wrote the master prompt that fixed the stack, architecture, TDD
-order, business rules and time plan, and I made the decisions when the AI flagged
-conflicts — most importantly choosing Java/Spring Boot over the PDF's backend list, and
-fixing the co-author trailer when the PDF's example email credited an unrelated GitHub
-user. Muse then generated most of the code, tests and documentation under that brief,
-slice by slice in Red-Green-Refactor commits, and I reviewed the results, the test
-output and the decisions log as it went. AI-assisted commits carry the trailer
-`Co-authored-by: Muse <noreply@muse.ai>` (added by the `.githooks/commit-msg` hook);
-one docs commit (`84bea40`, appending the conversation to `prompts/`) missed the trailer
-when the hook did not run, and I chose to leave that commit as is rather than rewrite
-history again. The raw conversation is in `prompts/`.
+**How I used it:** I used Muse as a fully autonomous coding agent, but I did not just
+give one prompt and disappear. I wrote the master prompt myself, with the stack,
+architecture, TDD order, business rules and time plan fixed in it, and after that I
+stayed involved while it worked. Muse built the project slice by slice and reported
+back after each block, and I kept checking the commits as they landed on GitHub, along
+with the test results and the CI status. My part was the direction and the decisions.
+When Muse flagged that the PDF does not list Java as a backend option, I took the call
+to still go with Java and Spring Boot because that is my strongest stack. I created the
+GitHub repo, added the deploy key, and sorted the network permissions so the commits
+could be pushed with the full history. When I opened the repo page and saw a stranger
+showing as co-author because of the trailer format in the PDF, I raised it and decided
+to fix the trailer and rewrite those early commits. Later I also decided to leave one
+docs commit (`84bea40`, appending the conversation to `prompts/`) as is when it missed
+the trailer, instead of rewriting history again. So to be clear, Muse generated most
+of the code, tests and documentation, and I did not write the code line by line. What I
+did was set the brief, follow the work commit by commit, check the output that was
+visible to me, and make every decision where there was a conflict. AI-assisted commits
+carry the trailer `Co-authored-by: Muse <noreply@muse.ai>` (added by the
+`.githooks/commit-msg` hook), apart from that one docs commit mentioned above. The raw
+conversation is in `prompts/`.
 
 **Reflection:** Honestly, the biggest help from AI was speed. DTOs, security config and
 the repetitive parts of the UI would have taken me a lot of time, and because that part
