@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: event-ticket-booking
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ticketing}
+    username: ${DB_USERNAME:ticketing}
+    password: ${DB_PASSWORD:ticketing}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+server:
+  port: ${PORT:8080}
+app:
+  jwt:
+    # Local-development default only; always override JWT_SECRET outside local dev.
+    secret: ${JWT_SECRET:local-dev-only-secret-change-me-please-32chars}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

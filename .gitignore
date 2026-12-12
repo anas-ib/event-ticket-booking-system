@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+.env
+*.log
+.idea/
+*.iml
+.vscode/
+PROGRESS.local.md
+frontend/test-results/
+frontend/playwright-report/

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Incubyte AI transparency: ensure every commit carries the AI co-author trailer.
+MSG_FILE="$1"
+TRAILER="Co-authored-by: Muse <AI@users.noreply.github.com>"
+if ! grep -qxF "$TRAILER" "$MSG_FILE"; then
+  printf '\n\n%s\n' "$TRAILER" >> "$MSG_FILE"
+fi
