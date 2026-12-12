@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Tailwind v4: theme/utilities come from the import above. Only a page-level
+   background lives here; everything else is utility classes in components. */
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
