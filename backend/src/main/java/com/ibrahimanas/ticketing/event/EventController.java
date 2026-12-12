@@ -1,10 +1,13 @@
 package com.ibrahimanas.ticketing.event;
 
 import com.ibrahimanas.ticketing.event.dto.EventRequest;
+import com.ibrahimanas.ticketing.common.FlexibleInstantDeserializer;
 import com.ibrahimanas.ticketing.event.dto.EventResponse;
+import com.ibrahimanas.ticketing.event.dto.EventSearchCriteria;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -43,6 +47,37 @@ public class EventController {
     @Operation(summary = "List upcoming events")
     public List<EventResponse> listUpcoming() {
         return eventService.listUpcoming();
+    }
+
+    /**
+     * Searches upcoming events by name, venue, category, date range and price range.
+     * Declared as a literal path so it is never captured by {@code /{id}}.
+     */
+    @GetMapping("/search")
+    @Operation(summary = "Search upcoming events")
+    public List<EventResponse> search(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String venue,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice) {
+        EventSearchCriteria criteria = new EventSearchCriteria(name, venue, category,
+                parseInstant(from), parseInstant(to), minPrice, maxPrice);
+        return eventService.search(criteria);
+    }
+
+    private java.time.Instant parseInstant(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return FlexibleInstantDeserializer.parse(value.trim());
+        } catch (RuntimeException e) {
+            throw com.ibrahimanas.ticketing.common.ApiException.badRequest(
+                    "Invalid date/time value: " + value);
+        }
     }
 
     /** Updates an event's details (admin only). */

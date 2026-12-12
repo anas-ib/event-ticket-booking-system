@@ -3,9 +3,11 @@ package com.ibrahimanas.ticketing.event;
 import com.ibrahimanas.ticketing.common.ApiException;
 import com.ibrahimanas.ticketing.event.dto.EventRequest;
 import com.ibrahimanas.ticketing.event.dto.EventResponse;
+import com.ibrahimanas.ticketing.event.dto.EventSearchCriteria;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -72,6 +74,33 @@ public class EventService {
 
     private static String trim(String value) {
         return value.trim();
+    }
+
+    /**
+     * Searches upcoming events; all supplied filters combine (AND) and bounds are inclusive.
+     *
+     * @throws ApiException 400 when a range is inverted or a price bound is negative
+     */
+    @Transactional(readOnly = true)
+    public List<EventResponse> search(EventSearchCriteria criteria) {
+        if (criteria.minPrice() != null && criteria.minPrice().signum() < 0) {
+            throw ApiException.badRequest("minPrice cannot be negative");
+        }
+        if (criteria.maxPrice() != null && criteria.maxPrice().signum() < 0) {
+            throw ApiException.badRequest("maxPrice cannot be negative");
+        }
+        if (criteria.minPrice() != null && criteria.maxPrice() != null
+                && criteria.minPrice().compareTo(criteria.maxPrice()) > 0) {
+            throw ApiException.badRequest("minPrice must not exceed maxPrice");
+        }
+        if (criteria.from() != null && criteria.to() != null
+                && criteria.from().isAfter(criteria.to())) {
+            throw ApiException.badRequest("from must not be after to");
+        }
+        return events.findAll(EventSearchSpec.from(criteria, Instant.now(clock)),
+                        Sort.by(Sort.Direction.ASC, "startsAt")).stream()
+                .map(EventResponse::from)
+                .toList();
     }
 
     Event findOrThrow(Long id) {
