@@ -41,3 +41,11 @@ frontend, TDD commit history, AI transparency) is followed as written.
   (`... WHERE seats_available >= :n`) inside the same transaction as the booking insert, so
   parallel requests cannot oversell. Cancellation uses a guarded status transition so seats
   are restored exactly once.
+
+## AI co-author trailer email
+The PDF's example trailer email, `AI@users.noreply.github.com`, maps on GitHub to an
+unrelated user (@ai), who was incorrectly credited as co-author on the first commits.
+The trailer was changed to `Co-authored-by: Muse <noreply@muse.ai>` and the existing
+commit messages were rewritten to match. AI transparency is unchanged: every commit
+still carries the Muse co-author trailer, and `prompts/` still quotes the original
+instructions verbatim.
