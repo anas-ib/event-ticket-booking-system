@@ -31,7 +31,7 @@ class EventServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new EventService(events, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new EventService(events, org.mockito.Mockito.mock(com.ibrahimanas.ticketing.booking.BookingRepository.class), Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     static EventRequest request(String code) {

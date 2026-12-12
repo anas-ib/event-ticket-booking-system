@@ -39,7 +39,7 @@ class AddSeatsServiceTest {
 
     @Test
     void addSeatsIncrementsAvailableSeats() {
-        EventService service = new EventService(events,
+        EventService service = new EventService(events, org.mockito.Mockito.mock(com.ibrahimanas.ticketing.booking.BookingRepository.class),
                 Clock.fixed(Instant.parse("2026-12-12T12:00:00Z"), ZoneOffset.UTC));
         Event event = EventServiceTest.event(1L, "CONF-1", Instant.parse("2026-12-20T10:00:00Z"));
         when(events.findById(1L)).thenReturn(Optional.of(event));
@@ -51,7 +51,7 @@ class AddSeatsServiceTest {
 
     @Test
     void addSeatsMissingEventReturns404() {
-        EventService service = new EventService(events, Clock.systemUTC());
+        EventService service = new EventService(events, org.mockito.Mockito.mock(com.ibrahimanas.ticketing.booking.BookingRepository.class), Clock.systemUTC());
         when(events.findById(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.addSeats(99L, 10))
                 .isInstanceOf(ApiException.class)
