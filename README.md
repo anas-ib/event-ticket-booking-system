@@ -136,7 +136,9 @@ No in-memory database is used anywhere. CI (`.github/workflows/ci.yml`) runs bac
 
 ## My AI Usage
 
-**Tool used:** Muse (Muse Spark), throughout, as the assessment encourages.
+**Tool used:** Muse (Muse Spark), throughout, as the assessment encourages. I was on
+the free version, with no paid subscription. When I checked during the build, my usage
+stood at only 2% of the free weekly limit.
 
 **How I used it:** I used Muse as a fully autonomous coding agent, but I did not just
 give one prompt and disappear. I wrote the master prompt myself, with the stack,

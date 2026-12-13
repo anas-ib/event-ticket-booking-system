@@ -556,3 +556,24 @@ Say go and I append that reply verbatim, fix `prompts/README.md`, commit with th
 ## Ibrahim
 
 Go, append it and push
+
+## Muse
+
+Done and pushed. Commit `a939975`, 33 commits total, verified HEAD on GitHub matches local, working tree clean.
+
+Submit this link yourself by **2:45 PM IST** today, deadline 3:00 PM:
+https://github.com/anas-ib/event-ticket-booking-system
+
+## Ibrahim
+
+does it also have the amount of tokens used by ai?
+
+## Muse
+
+No. Token count is not in the repo, and the PDF does not ask for it. It asks for the tool, how you used it, your reflection, co-author trailers, and the chat history in `prompts/`. All of that is there.
+
+I also cannot give an exact token number for this build. Muse reports usage against your allowance, not a per-task token bill. You are at 4% of the free weekly limit now. It was 2% during the build last evening, but that difference includes your other chats too, so I will not invent a number for the README.
+
+## Ibrahim
+
+ok. just include that percentage in readme too, saying i was using the free version and used only 2% of weekly usage limit.
