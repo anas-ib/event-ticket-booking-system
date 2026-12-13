@@ -535,3 +535,24 @@ exchanges until submission.
 ## Ibrahim
 
 Ok cool, so make it sound like i did use fully autonomous AI but i was checking each commit and othe things (make it like i did my part too)
+
+## Muse
+
+Done and pushed, 32 commits. README now says:
+
+> I used Muse as a fully autonomous coding agent, but I did not just give one prompt and disappear. I wrote the master prompt myself, with the stack, architecture, TDD order, business rules and time plan fixed in it, and after that I stayed involved while it worked. Muse built the project slice by slice and reported back after each block, and I kept checking the commits as they landed on GitHub, along with the test results and the CI status. My part was the direction and the decisions... So to be clear, Muse generated most of the code, tests and documentation, and I did not write the code line by line. What I did was set the brief, follow the work commit by commit, check the output that was visible to me, and make every decision where there was a conflict.
+
+It names your actual part: Java call, repo and deploy key, network permissions, spotting the co-author, trailer decisions. Also fixed the DECISIONS line that wrongly said every commit carries the trailer.
+
+## Muse, Sun 13 Dec 2026, submission day
+
+Submission day. GitHub link due by 2:45 PM IST, deadline 3:00 PM.
+
+One gap: `prompts/` ends with your last message last night. My reply to it is missing, and `prompts/README.md` still says later exchanges should be appended before submitting. The PDF requires raw, unedited chat history, so this is worth fixing.
+
+Say go and I append that reply verbatim, fix `prompts/README.md`, commit with the trailer, push, verify HEAD on GitHub, and report the commit. Then you submit https://github.com/anas-ib/event-ticket-booking-system yourself by 2:45 PM.
+[Options offered: "Go, append it and push" / "Submit as-is"]
+
+## Ibrahim
+
+Go, append it and push
